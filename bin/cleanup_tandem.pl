@@ -67,13 +67,15 @@ foreach (@ARGV){
 	$k++;
 	}
 
-# check TRF
-$trf_path=`command -v trf 2>/dev/null` if $trf_path eq '';
-$trf_path=~s/\n$//;
-`$trf_path 2>/dev/null`;
-die "Error: No Tandem Repeat Finder is working on the current system.
+# check TRF (only when -trf 1 is enabled)
+if ($trf == 1){
+	$trf_path=`command -v trf 2>/dev/null` if $trf_path eq '';
+	$trf_path=~s/\n$//;
+	`$trf_path 2>/dev/null`;
+	die "Error: No Tandem Repeat Finder is working on the current system.
 	Please report it to https://github.com/oushujun/EDTA/issues" if $?==32256;
-die "\n\tTandem Repeat Finder not found!\n\n$usage" unless $trf_path ne '';
+	die "\n\tTandem Repeat Finder not found!\n\n$usage" unless $trf_path ne '';
+	}
 die "\n\tInput file \"$file\" not found!\n\n$usage" unless -e $file;
 die "\n\tTlen must be > 0!\n\n$usage" unless $Tlen > 0;
 

@@ -22,8 +22,9 @@ import tempfile
 import shutil
 from multiprocessing import Pool
 
-# Java heap limit per HelitronScanner process; up to --cpu processes run at once
-JAVA_XMX = "-Xmx10g"
+# Java heap limit per HelitronScanner process; up to --cpu processes run at once.
+# KleeKaiTE honors KLEEKAITE_JAVA_XMX (derived from --memory-budget) and falls back to -Xmx10g.
+JAVA_XMX = os.environ.get("KLEEKAITE_JAVA_XMX", "-Xmx10g")
 
 def parse_args():
     parser = argparse.ArgumentParser(

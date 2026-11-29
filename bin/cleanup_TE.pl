@@ -36,6 +36,7 @@ die "The raw library file is empty or not exist!\n" unless -s $rawlib;
 
 # define RepeatMasker -pa parameter
 my $rm_threads = int($threads/4);
+$rm_threads = 1 if $rm_threads < 1;
 
 # preprocess cds
 my $cds_file = basename($cds);
@@ -49,7 +50,7 @@ $cds = "$cds.code";
 
 # make an initial TE list
 `cat $cds.rexdb.cls.tsv > $cds.TE.list`;
-`grep -P "transposable|transposon|LINE" $cds >> $cds.TE.list`;
+`grep -E "transposable|transposon|LINE" $cds >> $cds.TE.list`;
 
 # get TE and non-TE seq from cds
 `perl $output_by_list 1 $cds 1 $cds.TE.list -FA -ex > $cds.rmTE`;

@@ -73,6 +73,7 @@ $mindiff = 9**9**9 if $mindiff =~ /^inf(inity)?$/i; # -mindiff inf: TE2 always w
 
 # define RepeatMasker -pa parameter
 my $rm_threads = int($threads/4);
+$rm_threads = 1 if $rm_threads < 1;
 
 # read $TE1 into memory and count total length
 my ($TE1_len, $TE2_len) = (0, 0);
@@ -253,7 +254,8 @@ sub richness {
 # instead of a 10x retry storm.
 sub run_blast {
 	my ($seq, $db, $opts) = @_;
-	my $exec = "timeout -s KILL 188s ${blastplus}blastn -db $db -query <(echo -e \"$seq\") -outfmt 6 $opts";
+	my $timeout_cmd = "perl $script_path/run_with_timeout.pl";
+	my $exec = "$timeout_cmd -s KILL 188s ${blastplus}blastn -db $db -query <(echo -e \"$seq\") -outfmt 6 $opts";
 	my (@out, $rc);
 	for (my $try = 0; $try < 3; $try++){
 		@out = qx(bash -c '$exec' 2> /dev/null);

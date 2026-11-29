@@ -1,0 +1,13 @@
+{
+  "package": "kleekaite",
+  "version": "0.1.0rc1",
+  "upstream_name": "EDTA",
+  "upstream_repo": "https://github.com/oushujun/EDTA",
+  "upstream_branch": "master",
+  "upstream_tag": "v2.3.5",
+  "upstream_commit": "1863b320bd4a219ed21249fa1e7a2ed9b0446487",
+  "license": "GPL-3.0",
+  "removed_upstream_artifacts": [
+    "bin/fffx (unreferenced static x86-64 Linux ELF binary with no source code)"
+  ]
+}

@@ -54,6 +54,7 @@ die "Error: specified -miniden is not in range (1, 100]\n!" unless $min_iden =~ 
 
 # define RepeatMasker -pa parameter
 my $rm_threads = int($threads/4);
+$rm_threads = 1 if $rm_threads < 1;
 
 # print info
 chomp (my $date = `date`);

@@ -6,6 +6,7 @@ use Thread::Queue;
 use threads::shared;
 use IO::Handle;
 use Data::Dumper;
+use FindBin;
 use Digest::MD5 qw(md5_hex);
 #Shujun Ou (shujun.ou.1@gmail.com) 03/26/2019
 #Update: 07/26/2019
@@ -254,7 +255,8 @@ sub blaster(){
 		}
 		my $hits = eval {
 			my $seq = ">$id\n$s\n";
-			my $exec="timeout -s KILL 120s ${blastplus}blastn -query <(echo -e \"$seq\") -db $db -word_size 7 -evalue 1e-5 -dust no -outfmt \"6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send qlen slen\"";
+			my $timeout_cmd = "perl $FindBin::Bin/run_with_timeout.pl";
+			my $exec="$timeout_cmd -s KILL 120s ${blastplus}blastn -query <(echo -e \"$seq\") -db $db -word_size 7 -evalue 1e-5 -dust no -outfmt \"6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send qlen slen\"";
 			my @Blast=qx(bash -c '$exec' 2> /dev/null);
 			if (($? >> 8) == 137){ # word_size 7 detonated (timeout/OOM) on a high-copy query -> salvage with megablast (word_size $mb_wordsize)
 				(my $exec_mb = $exec) =~ s/-word_size 7 -evalue 1e-5 -dust no/-word_size $mb_wordsize -evalue 1e-5/;

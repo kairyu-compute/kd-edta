@@ -123,7 +123,7 @@ class lib_test:
 				f"  This is common with EDTA --curatedlib '.EDTA.TEanno.out' files, where curated\n"
 				f"  (e.g. RepBase) entries lose their class. The class is present in the raw\n"
 				f"  '.EDTA.RM.out' and in the '*.EDTA.TElib.fa' headers ('>NAME#CLASS').\n"
-				f"  Recover col 11 before scoring (do NOT fill 'Unknown' — that zeroes out SINE/LINE/etc.)."
+				f"  Recover col 11 before scoring (do NOT fill 'Unknown' - that zeroes out SINE/LINE/etc.)."
 			)
 		return segs[4], segs[9], segs[10], int(segs[5]) - 1, int(segs[6])
 

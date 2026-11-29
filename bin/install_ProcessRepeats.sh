@@ -6,7 +6,7 @@
 #   2. Installs the parallelized ProcessRepeats (adds -pa N option)
 #   3. Patches RepeatMasker to pass its -pa value through to ProcessRepeats
 #
-# Usage (portable: run from wherever this folder lives — the script installs
+# Usage (portable: run from wherever this folder lives - the script installs
 #        the ProcessRepeats sitting next to it):
 #   conda activate <env>        # e.g. EDTA2.3
 #   bash /path/to/install_ProcessRepeats.sh
@@ -62,7 +62,7 @@ if [ "$DIFF_LINES" -gt 250 ]; then
     echo "Warning: ProcessRepeats in $ENV_NAME (RM $RM_VER) differs significantly from the"
     echo "  parallelized version ($DIFF_LINES changed lines). This version was built for RM 4.2.x."
     if [ "${FORCE:-0}" = "1" ]; then
-        echo "  FORCE=1 set — installing anyway."
+        echo "  FORCE=1 set - installing anyway."
     elif { exec 3</dev/tty; } 2>/dev/null; then
         read -r -p "  Install anyway? [y/N] " answer <&3 || answer=""
         exec 3<&-

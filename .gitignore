@@ -1,5 +1,7 @@
-/.idea/
-bin/TIR-Learner*/Module3/Maize_model.sav
-work/
-.nextflow.log*
-.nextflow/*
+.venv/
+*.egg-info/
+dist/
+.pytest_cache/
+__pycache__/
+*.pyc
+.DS_Store

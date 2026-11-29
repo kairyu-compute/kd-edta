@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: "If you use KleeKaiTE, please cite upstream EDTA (Ou et al., Genome Biology 2019) and its component TE engines."
+title: "KleeKaiTE: ARM64 and RAM-aware Kairyu Bio flavor of EDTA"
+version: "0.1.0rc1"
+license: "GPL-3.0"
+repository-code: "https://github.com/kairyu-compute/kleekaite"
+authors:
+  - name: "Kairyu Compute"
+references:
+  - type: article
+    title: "Benchmarking transposable element annotation methods for creation of a streamlined, comprehensive pipeline"
+    authors:
+      - family-names: "Ou"
+        given-names: "Shujun"
+      - family-names: "Su"
+        given-names: "Weijia"
+      - family-names: "Liao"
+        given-names: "Yi"
+      - family-names: "Chougule"
+        given-names: "Kapeel"
+      - family-names: "Agda"
+        given-names: "Jireh R. A."
+      - family-names: "Hellinga"
+        given-names: "Adam J."
+      - family-names: "Lugo"
+        given-names: "Carlos Santiago Bello"
+      - family-names: "Elliott"
+        given-names: "Tyler A."
+      - family-names: "Ware"
+        given-names: "Doreen"
+      - family-names: "Peterson"
+        given-names: "Thomas"
+      - family-names: "Jiang"
+        given-names: "Ning"
+      - family-names: "Hirsch"
+        given-names: "Candice N."
+      - family-names: "Hufford"
+        given-names: "Matthew B."
+    journal: "Genome Biology"
+    volume: 20
+    issue: 1
+    year: 2019
+    doi: "10.1186/s13059-019-1905-y"

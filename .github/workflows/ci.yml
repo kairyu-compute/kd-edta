@@ -1,78 +1,57 @@
-name: EDTA Nextflow CI
+name: KleeKaiTE Three-Platform Verification CI
+
 on:
   push:
-    branches:
-      - nextflow_reboot
+    branches: ["main", "release/**"]
+    tags: ["v*"]
   pull_request:
-    branches:
-      - nextflow_reboot
+    branches: ["main"]
+  workflow_dispatch:
 
-env:
-  NXF_ANSI_LOG: false
-  NXF_SINGULARITY_CACHEDIR: ${{ github.workspace }}/.singularity
-  NXF_SINGULARITY_LIBRARYDIR: ${{ github.workspace }}/.singularity
-
-concurrency:
-  group: "${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}"
-  cancel-in-progress: true
+permissions:
+  contents: read
 
 jobs:
-  test:
-    name: Run pipeline with test data
-    # Only run on push if this is the jguhlin nextflow_reboot branch (merged PRs)
-    if: "${{ github.event_name != 'push' || (github.event_name == 'push' && github.repository == 'jguhlin/EDTA') }}"
-    runs-on: ubuntu-latest
+  verify:
+    name: verify (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        nextflow:
-          - '24.04.4'
-        profile:
-          - docker
-          - singularity
-          - conda
+        include:
+          - os: macos-15
+            label: macos-arm64
+          - os: ubuntu-24.04-arm
+            label: linux-arm64
+          - os: ubuntu-24.04
+            label: linux-x86_64
 
     steps:
-      - name: Check out pipeline code
-        uses: actions/checkout@0ad4b8fadaa221de15dcec353f45205ec38ea70b # v4
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
-      - name: Install Nextflow
-        uses: nf-core/setup-nextflow@v2
-        with:
-          version: ${{ matrix.nextflow }}
-
-      # - name: Disk space cleanup
-      #   uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # v1.3.1
-      # Will be needed with large data sets. Can take long to run
-
-      - name: Setup apptainer
-        if: matrix.profile == 'singularity'
-        uses: eWaterCycle/setup-apptainer@main
-      
-      - name: Set up Singularity
-        if: matrix.profile == 'singularity'
+      - name: Install Perl (Ubuntu)
+        if: runner.os == 'Linux'
         run: |
-          mkdir -p $NXF_SINGULARITY_CACHEDIR
-          mkdir -p $NXF_SINGULARITY_LIBRARYDIR
-      
-      - name: Set up miniconda
-        if: matrix.profile == 'conda'
-        uses: conda-incubator/setup-miniconda@a4260408e20b96e80095f42ff7f1a15b27dd94ca # v3
-        with:
-          miniconda-version: "latest"
-          auto-update-conda: true
-          channels: conda-forge,bioconda
+          sudo apt-get update
+          sudo apt-get install -y perl
 
-      - name: Conda setup
-        if: matrix.profile == 'conda'
-        run: |
-          conda clean -a
-          conda install -n base conda-libmamba-solver
-          conda config --set solver libmamba
-          echo $(realpath $CONDA)/condabin >> $GITHUB_PATH
-          echo $(realpath python) >> $GITHUB_PATH
+      - name: Setup uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
 
-      - name: Run pipeline with test data
+      - name: Run KleeKaiTE perl -c, doctor, memory-budget, shim, and utility tests
+        shell: bash
         run: |
-          nextflow run \
-            ${GITHUB_WORKSPACE} \
-            -profile ${{ matrix.profile }},test
+          chmod +x bin/kleekaite bin/run_with_timeout.pl
+          perl -c EDTA.pl
+          perl -c EDTA_raw.pl
+          perl -c EDTA_processK.pl
+          perl -c bin/run_with_timeout.pl
+          uv run --no-project --python 3.12 --with pytest -- bash -c '
+            set -euo pipefail
+            python3 -m kleekaite --version
+            python3 -m kleekaite --doctor --memory-budget auto
+            python3 -m kleekaite --doctor --json --memory-budget 512M > /tmp/kleekai_doctor_512m.json
+            python3 -c "import json; d=json.load(open(\"/tmp/kleekai_doctor_512m.json\")); assert d[\"status\"]==\"ok\" and d[\"resources\"][\"mem_mb\"]==512 and d[\"resources\"][\"threads\"]<=2"
+            pytest tests/test_kleekaite.py -v
+          '

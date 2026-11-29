@@ -1,6 +1,7 @@
 #!/usr/bin/env perl
 use warnings;
 use strict;
+use FindBin;
 use threads;
 use Thread::Queue;
 use threads::shared;
@@ -134,7 +135,8 @@ sub condenser(){
                 next unless exists $seq{$id};
 		my $seq = ">$id\n$seq{$id}\n";
 		my $length = length $seq{$id};
-		my $exec="timeout 188s ${blastplus}blastn -query <(echo -e \"$seq\") -db $db -outfmt 6 -word_size 7 -evalue 1e-5 -dust no";
+		my $timeout_cmd = "perl $FindBin::Bin/run_with_timeout.pl";
+		my $exec="$timeout_cmd 188s ${blastplus}blastn -query <(echo -e \"$seq\") -db $db -outfmt 6 -word_size 7 -evalue 1e-5 -dust no";
 		my @Blast=();
 		@Blast=qx(bash -c '$exec' 2> /dev/null);
 		foreach (@Blast){

@@ -4,6 +4,7 @@ use strict;
 use threads;
 use Thread::Queue;
 use threads::shared;
+use FindBin;
 use File::Temp qw(tempdir);
 use File::Spec;
 
@@ -377,7 +378,8 @@ sub process_chunk {
 	for my $j (@$jobs){ print $qfh ">$j->[0]\n$j->[1]\n"; $qlen{$j->[0]} = $j->[2]; $key{$j->[0]} = $j->[3]; $ci{$j->[0]} = $j->[4]; }
 	close $qfh;
 
-	my $cmd = "timeout -s KILL ${timeout}s ${blastplus}blastn -query $qfile -db $genome -outfmt 6 -word_size $word_size -evalue 1e-5 -dust no 2> /dev/null";
+	my $timeout_cmd = "perl $FindBin::Bin/run_with_timeout.pl";
+	my $cmd = "$timeout_cmd -s KILL ${timeout}s ${blastplus}blastn -query $qfile -db $genome -outfmt 6 -word_size $word_size -evalue 1e-5 -dust no 2> /dev/null";
 	my (%seen, %pass);
 	my $rc = -1;
 	for (my $attempt=0; $attempt<3; $attempt++){

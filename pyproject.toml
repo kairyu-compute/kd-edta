@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kleekaite"
+version = "0.1.0rc1"
+description = "Kairyu Bio ARM64 and RAM-aware downstream flavor of oushujun/EDTA v2.3.5"
+readme = "README.md"
+license = {text = "GPL-3.0-only"}
+requires-python = ">=3.11"
+authors = [
+    {name = "Kairyu Compute"},
+]
+keywords = ["bioinformatics", "transposable-elements", "edta", "repeatmasker", "arm64"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+kleekaite = "kleekaite.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["kleekaite*"]
