@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Sequence
 
 from . import UPSTREAM_COMMIT, UPSTREAM_LICENSE, UPSTREAM_TAG, __version__
-from .memory import GIB, compute_edta_budget, format_size_flag
+from .memory import GIB, compute_edta_budget, format_size_flag, parse_memory_size
 from .tools import generate_shim_dir, resolve_engines, run_doctor
 
 
@@ -193,31 +193,39 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parser.parse_args(argv)
     k_dirs = [Path(d) for d in (args.kairyu_bin_dir or [])]
 
-    if args.doctor:
-        report = run_doctor(
+    try:
+        if args.doctor:
+            report = run_doctor(
+                memory_budget=args.memory_budget,
+                scratch_budget=args.scratch_budget,
+                scratch_dir=args.scratch_dir,
+                requested_threads=args.threads,
+                kairyu_bin_dirs=k_dirs,
+                sanitize_paths=True,
+            )
+            if args.json:
+                print(json.dumps(report, indent=2))
+            else:
+                _print_doctor_human(report)
+            return 0
+
+        if not args.genome:
+            if args.memory_budget and str(args.memory_budget).strip().lower() != "auto":
+                parse_memory_size(args.memory_budget)
+            if args.scratch_budget and str(args.scratch_budget).strip().lower() != "auto":
+                parse_memory_size(args.scratch_budget)
+            parser.print_help()
+            return 0
+
+        plan = compute_edta_budget(
             memory_budget=args.memory_budget,
-            scratch_budget=args.scratch_budget,
             scratch_dir=args.scratch_dir,
+            scratch_budget=args.scratch_budget,
             requested_threads=args.threads,
-            kairyu_bin_dirs=k_dirs,
-            sanitize_paths=True,
         )
-        if args.json:
-            print(json.dumps(report, indent=2))
-        else:
-            _print_doctor_human(report)
-        return 0
-
-    if not args.genome:
-        parser.print_help()
-        return 0
-
-    plan = compute_edta_budget(
-        memory_budget=args.memory_budget,
-        scratch_dir=args.scratch_dir,
-        scratch_budget=args.scratch_budget,
-        requested_threads=args.threads,
-    )
+    except ValueError as exc:
+        print(f"kd-edta: ERROR: {exc}", file=sys.stderr)
+        return 2
     resolved = resolve_engines(kairyu_bin_dirs=k_dirs)
     extra = list(args.extra_edta_args or [])
     if extra and extra[0] == "--":

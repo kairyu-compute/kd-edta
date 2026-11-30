@@ -306,3 +306,46 @@ def test_edta_utilities_execute_cleanly_on_fixture_data(tmp_path: Path) -> None:
         ["perl", str(REPO_ROOT / "bin" / "count_mask.pl")], input=merged, text=True
     ).strip()
     assert int(masked_bp) > 0
+
+
+def test_kd_prefixed_sibling_resolution_and_invalid_memory_budget_cli(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    kd_dir = tmp_path / "kd_only_bin"
+    legacy_dir = tmp_path / "legacy_bin"
+    for name in (
+        "kd-repeatmasker",
+        "kd-repeatmodeler",
+        "kd-trf",
+        "kd-minimap2",
+        "kd-samtools",
+        "kd-bedtools",
+        "kd-gffread",
+    ):
+        _make_exec(kd_dir / name, "#!/usr/bin/env bash\necho ok\n")
+    _make_exec(legacy_dir / "whippetmap", "#!/usr/bin/env bash\necho legacy\n")
+
+    resolved = resolve_engines(env={"PATH": f"{kd_dir}{os.pathsep}{legacy_dir}"})
+    by_name = {e.upstream_name: e for e in resolved}
+    for up, kd_bin in (
+        ("RepeatMasker", "kd-repeatmasker"),
+        ("RepeatModeler", "kd-repeatmodeler"),
+        ("trf", "kd-trf"),
+        ("minimap2", "kd-minimap2"),
+        ("samtools", "kd-samtools"),
+        ("bedtools", "kd-bedtools"),
+        ("gffread", "kd-gffread"),
+    ):
+        assert by_name[up].source == "kairyu"
+        assert by_name[up].executable is not None
+        assert Path(by_name[up].executable).name == kd_bin
+
+    for bad_argv in (
+        ["--memory-budget", "bogus_xyz", "--doctor"],
+        ["--memory-budget", "bogus_xyz"],
+    ):
+        rc = cli_main(bad_argv)
+        captured = capsys.readouterr()
+        assert rc == 2
+        assert "Traceback" not in captured.err
+        assert "ERROR" in captured.err

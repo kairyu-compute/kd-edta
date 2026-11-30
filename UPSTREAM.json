@@ -1,6 +1,6 @@
 {
   "package": "kleekaite",
-  "version": "0.1.0rc1",
+  "version": "0.1.0rc2",
   "upstream_name": "EDTA",
   "upstream_repo": "https://github.com/oushujun/EDTA",
   "upstream_branch": "master",

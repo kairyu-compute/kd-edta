@@ -34,22 +34,62 @@ class EngineSpec:
     supports_memory_budget: bool = False
     memory_budget_env: Optional[str] = None
     alt_names: Tuple[str, ...] = ()
+    legacy_kairyu_names: Tuple[str, ...] = ()
 
 
 KAIRYU_ENGINE_SPECS: Tuple[EngineSpec, ...] = (
-    EngineSpec("RepeatMasker", "pumimask", "kairyu_core", "Homology TE masking"),
-    EngineSpec("RepeatModeler", "mudirepeat", "kairyu_core", "De novo repeat family discovery"),
-    EngineSpec("trf", "tollertr", "kairyu_core", "Tandem repeat finding", supports_memory_budget=True),
-    EngineSpec("minimap2", "whippetmap", "kairyu_core", "Sequence alignment", supports_memory_budget=True),
-    EngineSpec("samtools", "colliebam", "kairyu_core", "BAM/FASTA indexing"),
+    EngineSpec(
+        "RepeatMasker",
+        "kd-repeatmasker",
+        "kairyu_core",
+        "Homology TE masking",
+        legacy_kairyu_names=("pumimask",),
+    ),
+    EngineSpec(
+        "RepeatModeler",
+        "kd-repeatmodeler",
+        "kairyu_core",
+        "De novo repeat family discovery",
+        legacy_kairyu_names=("mudirepeat",),
+    ),
+    EngineSpec(
+        "trf",
+        "kd-trf",
+        "kairyu_core",
+        "Tandem repeat finding",
+        supports_memory_budget=True,
+        legacy_kairyu_names=("tollertr",),
+    ),
+    EngineSpec(
+        "minimap2",
+        "kd-minimap2",
+        "kairyu_core",
+        "Sequence alignment",
+        supports_memory_budget=True,
+        legacy_kairyu_names=("whippetmap",),
+    ),
+    EngineSpec(
+        "samtools",
+        "kd-samtools",
+        "kairyu_core",
+        "BAM/FASTA indexing",
+        legacy_kairyu_names=("colliebam",),
+    ),
     EngineSpec(
         "bedtools",
-        "sheltiebed",
+        "kd-bedtools",
         "kairyu_core",
         "Genomic interval operations",
         memory_budget_env="SHELTIEBED_MEMORY_BUDGET",
+        legacy_kairyu_names=("sheltiebed",),
     ),
-    EngineSpec("gffread", "spitzgff", "kairyu_core", "GFF/GTF sequence extraction"),
+    EngineSpec(
+        "gffread",
+        "kd-gffread",
+        "kairyu_core",
+        "GFF/GTF sequence extraction",
+        legacy_kairyu_names=("spitzgff",),
+    ),
     EngineSpec("rmblastn", "rmblastn", "kairyu_core", "RMBlast repeat search engine"),
 )
 
@@ -194,7 +234,8 @@ def resolve_engines(
     resolved: List[ResolvedEngine] = []
     for spec in KAIRYU_ENGINE_SPECS + EXTERNAL_TE_ENGINE_SPECS:
         if spec.kairyu_name and spec.kairyu_name != spec.upstream_name:
-            k_exec = _find_in_dirs([spec.kairyu_name], extra_dirs, env_path)
+            k_candidates = (spec.kairyu_name,) + spec.legacy_kairyu_names
+            k_exec = _find_in_dirs(k_candidates, extra_dirs, env_path)
             if k_exec:
                 arch = detect_binary_arch(k_exec)
                 resolved.append(

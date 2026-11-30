@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use KleeKaiTE, please cite upstream EDTA (Ou et al., Genome Biology 2019) and its component TE engines."
 title: "KleeKaiTE: ARM64 and RAM-aware Kairyu Bio flavor of EDTA"
-version: "0.1.0rc1"
+version: "0.1.0rc2"
 license: "GPL-3.0"
 repository-code: "https://github.com/kairyu-compute/kleekaite"
 authors:

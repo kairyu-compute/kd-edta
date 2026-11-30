@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kleekaite"
-version = "0.1.0rc1"
+version = "0.1.0rc2"
 description = "Kairyu Bio ARM64 and RAM-aware downstream flavor of oushujun/EDTA v2.3.5"
 readme = "README.md"
 license = {text = "GPL-3.0-only"}
